@@ -1,0 +1,10 @@
+
+newmtl plant_glowing_mushroom
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 1
+map_Kd plant_glowing_mushroom.png
+map_Ke plant_glowing_mushroom_emission.png
+map_d plant_glowing_mushroom.png

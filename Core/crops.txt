@@ -1,0 +1,288 @@
+# Cheetos Farming crop table. Copy this file to UserData/CheetosFarming/crops.txt to change crops on your server.
+#
+# stages   = seconds for sprout, growing, ripe (the last is always 0) at 1x speed; growth_multiplier speeds it up.
+#            These are the game's own grow times for the same plant (a quarter sprouting, the rest growing).
+# yield    = how many of the produce one harvest gives before yield_multiplier.
+# regrows  = yes: after a harvest the plant goes back to growing; no: the spot is empty and needs a new seed.
+# harvest  = how it's harvested: hand (reach in and pick it), plant (pull the ripe plant out of the ground, then pick
+#            its produce off it; the last pick breaks it into seeds), ground (it lies there ripe) or bush (it stays
+#            where it grows and its produce is picked off it, then grows back: on a small one of the game's fruit
+#            trees or bushes named by bush = and sized by bush_scale = (0.45, or width x height: 0.5 x 0.3), or with
+#            no bush = on its own plant, like the pumpkin vine and mushroom clumps). Default: hand for crops that
+#            regrow, plant for the rest.
+# produce_at = roots: a plant's produce hangs under it (potatoes, carrots); ground: it lies round the plant's base
+#            (pumpkins on their vine, 3 at most); centre: one in the middle of its leaves; cluster: up to 5 nestled in
+#            its leaves (cabbage heads); crown: up to 3 at the tops of its stalks (wheat); side: up to 3 on the stalk
+#            pointing out along its leaves (corn cobs); clump: up to 5 round the top of a clump (mushrooms); top
+#            (default): up its stalk.
+# produce_spread = how far out from the plant's middle its produce sits: 1 is the layout's own, 0.5 half as far.
+# produce_lift = metres higher on the plant its produce sits than the layout's own (poison mushrooms stand on their
+#                clump's edge).
+# produce_turn = x, y, z: degrees each produce is turned on its plant (carrots stand thick end up).
+# visuals  = the models shown for sprout, growing and ripe: a game prefab by name ("Apple Tree * 0.28" shows it at
+#            that size, "Blueberry Tree * 0.5 x 0.3" that wide and tall), or farm:<model> for one of the mod's own models.
+# wild     = items you can cut up into this crop's seeds.
+# cut_seeds = cut with a blade, one of them becomes this many seeds and is used up (blueberries are too small to
+#            halve). Without it, cutting gives the game's halves and seeds_per_cut seeds.
+# wild_spawn = yes, no or a weight: the crop grows wild in the wild areas (beside the kitchen, the Upper Town
+#            Farmlands and the Hebios camps); never mushrooms.
+# stew_as  = goes in the game's stews in place of this: a food with its own list in the stew recipes (Potato,
+#            Eggplant, Carrot, Onion, Tomato, Pumpkin...) or a kind of food (Berries, Poultry, Mushrooms).
+# seed_hash / seed_item = fixed ids for the seed. Never change them on a server with a saved world.
+
+[potato]
+name = Potato
+seed_hash = 52630
+seed_item = 52730
+produce = Potato Full Ripe
+yield = 2-3
+stages = 5404, 16211, 0
+regrows = no
+produce_at = roots
+visuals = farm:sprout, Potato Plant Stage 2, Potato Full Ripe
+wild = Potato Full Ripe, Potato Full Unripe
+wild_spawn = 1
+
+[apple]
+name = Apple
+seed_hash = 52631
+seed_item = 52731
+produce = Apple Full Ripe
+yield = 3-5
+stages = 7200, 21600, 0
+regrows = yes
+harvest = bush
+bush = Apple Tree
+bush_scale = 0.27
+visuals = Apple Tree Stage 2, Apple Tree * 0.27, Apple Tree * 0.27
+wild = Apple Full Ripe, Apple Full Unripe
+
+[blueberry]
+name = Blueberry
+seed_hash = 52632
+seed_item = 52732
+produce = Blueberry Full Ripe
+yield = 4-6
+stages = 7203, 21607, 0
+regrows = yes
+harvest = bush
+bush = Blueberry Tree
+bush_scale = 0.45
+visuals = Blueberry Tree Stage 2, Blueberry Tree * 0.45, Blueberry Tree * 0.45
+wild = Blueberry Full Ripe, Blueberry Full Unripe
+cut_seeds = 1
+
+[eggplant]
+name = Eggplant
+seed_hash = 52633
+seed_item = 52733
+produce = Eggplant Full Ripe
+yield = 2-4
+stages = 9001, 27004, 0
+regrows = yes
+harvest = bush
+bush = Eggplant Tree
+bush_scale = 0.25
+visuals = Eggplant Tree Stage 2, Eggplant Tree * 0.25, Eggplant Tree * 0.25
+wild = Eggplant Full Ripe, Eggplant Full Unripe
+
+[tomato]
+name = Tomato
+seed_hash = 52634
+seed_item = 52734
+produce = Tomato Full Ripe
+yield = 3-5
+stages = 14401, 43204, 0
+regrows = yes
+harvest = bush
+bush = Tomato Tree
+bush_scale = 0.45
+visuals = Tomato Tree Stage 2, Tomato Tree * 0.45, Tomato Tree * 0.45
+wild = Tomato Full Ripe, Tomato Full Unripe
+
+[pumpkin]
+name = Pumpkin
+seed_hash = 52635
+seed_item = 52735
+produce = pumpkin full ripe
+yield = 2-3
+stages = 7200, 21600, 0
+regrows = yes
+harvest = bush
+produce_at = ground
+produce_spread = 0.75
+visuals = farm:sprout, Pumpkin Tree Stage 2, Pumpkin Tree Stage 3
+wild = pumpkin full ripe, pumpkin full unripe
+
+[carrot]
+name = Carrot
+seed_hash = 52636
+seed_item = 52736
+produce = Carrot Full Ripe
+yield = 1-2
+stages = 5404, 16211, 0
+regrows = no
+produce_at = roots
+produce_turn = 0, 0, 90
+visuals = farm:sprout, farm:plant_carrot, Carrot Full Ripe
+wild = Carrot Full Ripe, Carrot Full Unripe
+wild_spawn = 1
+
+[onion]
+name = Onion
+seed_hash = 52637
+seed_item = 52737
+produce = Onion Full Ripe
+yield = 1-2
+stages = 5404, 16211, 0
+regrows = no
+produce_at = roots
+visuals = farm:sprout, Onion Leaves, Onion Full Ripe
+wild = Onion Full Ripe, Onion Full Unripe
+wild_spawn = 0.8
+
+[garlic]
+name = Garlic
+seed_hash = 52638
+seed_item = 52738
+produce = Garlic Full Ripe
+yield = 1-2
+stages = 5404, 16211, 0
+regrows = no
+produce_at = roots
+visuals = farm:sprout, Garlic Leaves, Garlic Full Ripe
+wild = Garlic Full Ripe, Garlic Full Unripe
+wild_spawn = 0.8
+
+[brown_mushroom]
+name = Brown Mushroom
+seed_hash = 52639
+seed_item = 52739
+produce = MushroomBrown Full Ripe
+yield = 1-2
+stages = 7203, 21607, 0
+regrows = yes
+harvest = bush
+produce_at = clump
+produce_spread = 0.55
+visuals = farm:sprout, MushroomBrown Half Ripe, MushroomBrown Full Ripe
+wild = MushroomBrown Full Ripe
+
+[red_mushroom]
+name = Red Mushroom
+seed_hash = 52640
+seed_item = 52740
+produce = MushroomRed Full Ripe
+yield = 1-2
+stages = 7203, 21607, 0
+regrows = yes
+harvest = bush
+produce_at = clump
+produce_spread = 0.55
+visuals = farm:sprout, MushroomRed Half Ripe, MushroomRed Full Ripe
+wild = MushroomRed Full Ripe
+
+[glowing_mushroom]
+name = Glowing Mushroom
+seed_hash = 52641
+seed_item = 52741
+produce = MushroomGlowing Full Ripe
+yield = 1-2
+stages = 7203, 21607, 0
+regrows = yes
+harvest = bush
+produce_at = clump
+visuals = farm:sprout, MushroomGlowing Half Ripe, MushroomGlowing Full Ripe
+wild = MushroomGlowing Full Ripe
+
+# ---- New crops. They're the mod's own items, grow wild (wild_spawn = yes, or a weight), and a wild
+# one picked by hand gives its produce and seeds.
+
+[wheat]
+name = Wheat
+seed_hash = 52642
+seed_item = 52742
+produce = Wheat
+yield = 2-3
+stages = 5404, 16211, 0
+regrows = no
+produce_at = crown
+visuals = farm:sprout, farm:wheat_growing, farm:wheat_ripe
+wild = Wheat
+wild_spawn = 1.5
+
+[corn]
+name = Corn
+seed_hash = 52643
+seed_item = 52743
+produce = Corn
+yield = 1-2
+stages = 7200, 21600, 0
+regrows = no
+produce_at = side
+visuals = farm:sprout, farm:corn_growing, farm:corn_ripe
+wild = Corn
+wild_spawn = 1.5
+stew_as = Potato
+
+[strawberry]
+name = Strawberry
+seed_hash = 52644
+seed_item = 52744
+produce = Strawberry
+yield = 3-5
+stages = 7203, 21607, 0
+regrows = yes
+harvest = bush
+bush = Blueberry Tree
+bush_scale = 0.5 x 0.3
+visuals = Blueberry Tree Stage 2 * 1 x 0.7, Blueberry Tree * 0.5 x 0.3, Blueberry Tree * 0.5 x 0.3
+wild = Strawberry
+wild_spawn = 1
+stew_as = Berries
+
+[cabbage]
+name = Cabbage
+seed_hash = 52645
+seed_item = 52745
+produce = Cabbage
+yield = 3-5
+stages = 5404, 16211, 0
+regrows = no
+produce_at = cluster
+visuals = farm:sprout, farm:cabbage_growing, farm:cabbage_ripe
+wild = Cabbage
+wild_spawn = 1
+stew_as = Eggplant
+
+# ---- The two cave mushrooms (last, so every crop before them keeps its ids). The poisonous one (eating it still hurts) is cut for its seeds. The big one ripens into
+# the mines' own big mushroom (ripe =), cut off the ground the same way: it falls apart into its halves, its seeds drop with them, and it grows again.
+[cave_mushroom]
+name = Big Cave Mushroom
+seed_hash = 52646
+seed_item = 52746
+produce = MushroomCaveLarge Half Ripe
+yield = 1-2
+stages = 7203, 21607, 0
+regrows = yes
+harvest = bush
+produce_at = clump
+produce_spread = 0.8
+ripe = Large Cave Mushroom
+visuals = farm:sprout, MushroomCaveLarge Half Ripe, MushroomCaveLarge Half Ripe
+wild = MushroomCaveLarge Half Ripe
+
+[poison_mushroom]
+name = Poison Cave Mushroom
+seed_hash = 52647
+seed_item = 52747
+produce = MushroomCaveSmall Full Ripe
+yield = 1-2
+stages = 7203, 21607, 0
+regrows = yes
+harvest = bush
+produce_at = clump
+produce_spread = 1.35
+produce_lift = 0.13
+visuals = farm:sprout, MushroomCaveSmall Half Ripe, MushroomCaveSmall Full Ripe
+wild = MushroomCaveSmall Full Ripe

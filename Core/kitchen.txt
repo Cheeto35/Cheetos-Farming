@@ -1,0 +1,310 @@
+# Cheetos Farming kitchen: recipes and dishes. The town kitchen's machines use them: the grinding wheel (grinder
+# recipes, a batch of one item at a time), the mixing bowl (bowl recipes, from its three slots) and the oven (oven
+# recipes, one item at a time). Copy this file to UserData/CheetosFarming/kitchen.txt to change them
+# on your server. Item names are the game's own names; recipes can't make items the mod doesn't have.
+#
+# [group name]     items = ...                 a name recipes can use for any of these items
+# [recipe id]      station = grinder | bowl | oven
+#                  needs = item or group, with " x2" for two
+#                  water = yes                 bowl only: water must be poured into the bowl first
+#                  makes = item; count = 1
+# [cut name]       items = ...; makes = item; count = n
+#                  cutting one of the items with a blade gives n of what it makes (bread into slices)
+# [stack name]     items = item, item; makes = item
+#                  the two pushed together by hand become what it makes (a sandwich, one layer at a time)
+# [dish Item]      buff = name; stat = game stat; multiply = x (or add = x)
+#                  stats that work: speed, damage, damageprotection, xpboost, luminosity
+#                  and/or heal = share of max health healed at once (0.5 = half)
+#                  (maxHandStamina is already at its cap, so a buff to it does nothing)
+
+[group meat]
+items = Babu Leg Full Ripe, Babu Leg Half Ripe, Dais Meat Full Ripe, Dais Meat Half Ripe
+
+[group poultry]
+items = SpriggullDrumstick Full Ripe, SpriggullDrumstick Half Ripe
+
+[group vegetable]
+items = Carrot Full Ripe, Carrot Half Ripe, Potato Full Ripe, Potato Half Ripe, Onion Full Ripe, Onion Half Ripe, Eggplant Full Ripe, Eggplant Half Ripe, Tomato Full Ripe, Tomato Half Ripe, Garlic Full Ripe, Garlic Half Ripe, Corn
+
+[group apple]
+items = Apple Full Ripe, Apple Half Ripe
+
+[group berry]
+items = Blueberry Full Ripe
+
+[group pumpkin]
+items = pumpkin piece ripe, pumpkin piece cooked
+
+[group glowing mushroom]
+items = MushroomGlowing Full Ripe, MushroomGlowing Half Ripe
+
+# The poisonous cave mushroom goes in no pie.
+[group mushroom]
+items = MushroomBrown Full Ripe, MushroomBrown Half Ripe, MushroomRed Full Ripe, MushroomRed Half Ripe, MushroomGlowing Full Ripe, MushroomGlowing Half Ripe, MushroomCaveLarge Half Ripe
+
+[group sweet]
+items = Candy Cane, Chocolate Easter Egg
+
+# Grinding wheel: a batch of one kind of item, ground with the crank
+[recipe flour]
+station = grinder; needs = Wheat; makes = Flour
+
+[recipe cornmeal]
+station = grinder; needs = Corn; makes = Cornmeal
+
+# Mixing bowl: pour in water, put the ingredients in its slots, then turn the crank
+[recipe bread dough]
+station = bowl; needs = Flour; water = yes; makes = Bread Dough
+
+[recipe corn batter]
+station = bowl; needs = Cornmeal; water = yes; makes = Corn Batter
+
+[recipe raw strawberry pie]
+station = bowl; needs = Flour, Strawberry x2; water = yes; makes = Raw Strawberry Pie
+
+[recipe raw apple pie]
+station = bowl; needs = Flour, apple x2; water = yes; makes = Raw Apple Pie
+
+[recipe raw meat pie]
+station = bowl; needs = Flour, meat; water = yes; makes = Raw Meat Pie
+
+[recipe raw vegetable pie]
+station = bowl; needs = Flour, Cabbage, vegetable; water = yes; makes = Raw Vegetable Pie
+
+[recipe raw berry pie]
+station = bowl; needs = Flour, berry x2; water = yes; makes = Raw Berry Pie
+
+[recipe raw pumpkin pie]
+station = bowl; needs = Flour, pumpkin x2; water = yes; makes = Raw Pumpkin Pie
+
+[recipe raw poultry pie]
+station = bowl; needs = Flour, poultry; water = yes; makes = Raw Poultry Pie
+
+[recipe raw mushroom pie]
+station = bowl; needs = Flour, mushroom x2; water = yes; makes = Raw Mushroom Pie
+
+[recipe raw sweet pie]
+station = bowl; needs = Flour, sweet x2; water = yes; makes = Raw Sweet Pie
+
+[recipe glow bun dough]
+station = bowl; needs = Flour, glowing mushroom; water = yes; makes = Glow Bun Dough
+
+# Oven: bakes the items in its slot one after another while it has fuel
+[recipe bread]
+station = oven; needs = Bread Dough; makes = Bread
+
+[recipe cornbread]
+station = oven; needs = Corn Batter; makes = Cornbread
+
+[recipe strawberry pie]
+station = oven; needs = Raw Strawberry Pie; makes = Strawberry Pie
+
+[recipe apple pie]
+station = oven; needs = Raw Apple Pie; makes = Apple Pie
+
+[recipe meat pie]
+station = oven; needs = Raw Meat Pie; makes = Meat Pie
+
+[recipe vegetable pie]
+station = oven; needs = Raw Vegetable Pie; makes = Vegetable Pie
+
+[recipe glow bun]
+station = oven; needs = Glow Bun Dough; makes = Glow Bun
+
+[recipe berry pie]
+station = oven; needs = Raw Berry Pie; makes = Berry Pie
+
+[recipe pumpkin pie]
+station = oven; needs = Raw Pumpkin Pie; makes = Pumpkin Pie
+
+[recipe poultry pie]
+station = oven; needs = Raw Poultry Pie; makes = Poultry Pie
+
+[recipe mushroom pie]
+station = oven; needs = Raw Mushroom Pie; makes = Mushroom Pie
+
+[recipe sweet pie]
+station = oven; needs = Raw Sweet Pie; makes = Sweet Pie
+
+# Cutting with any blade (knife, sword, axe). A whole piece cuts into the game's own halves; a half (or piece) cuts
+# into slices here. The mod's own foods with no game half (bread, cabbage, strawberries) and the chocolate egg cut
+# straight into slices. Every slice can be eaten: the slices of a piece add up to what the piece was worth.
+[cut bread]
+items = Bread; makes = Bread Slice; count = 4
+
+[cut cabbage]
+items = Cabbage; makes = Lettuce Leaf; count = 3
+
+[cut raw meat]
+items = Babu Leg Half Ripe, Dais Meat Half Ripe; makes = Raw Meat Slice; count = 2
+
+[cut cooked meat]
+items = Babu Leg Half Cooked, Dais Meat Half Cooked; makes = Cooked Meat Slice; count = 2
+
+[cut raw poultry]
+items = SpriggullDrumstick Half Ripe; makes = Raw Poultry Slice; count = 2
+
+[cut cooked poultry]
+items = SpriggullDrumstick Half Cooked; makes = Cooked Poultry Slice; count = 2
+
+[cut apple]
+items = Apple Half Ripe; makes = Apple Slice; count = 2
+
+[cut tomato]
+items = Tomato Half Ripe; makes = Tomato Slice; count = 2
+
+[cut mushroom]
+items = MushroomBrown Half Ripe, MushroomRed Half Ripe; makes = Mushroom Slice; count = 2
+
+[cut pumpkin]
+items = pumpkin piece ripe; makes = Pumpkin Slice; count = 2
+
+[cut strawberry]
+items = Strawberry; makes = Strawberry Slice; count = 2
+
+[cut chocolate]
+items = Chocolate Easter Egg; makes = Chocolate Piece; count = 3
+
+# Sandwiches, stacked by hand: hold a bread slice, bring a filling against it and let go of the filling; then close
+# it with a second slice the same way. One sandwich for every pie, with that pie's buff.
+[stack open meat sandwich]
+items = Bread Slice, Cooked Meat Slice; makes = Open Meat Sandwich
+
+[stack meat sandwich]
+items = Open Meat Sandwich, Bread Slice; makes = Meat Sandwich
+
+# Garden: lettuce and tomato, either first.
+[stack open lettuce sandwich]
+items = Bread Slice, Lettuce Leaf; makes = Open Lettuce Sandwich
+
+[stack open tomato sandwich]
+items = Bread Slice, Tomato Slice; makes = Open Tomato Sandwich
+
+[stack open garden from lettuce]
+items = Open Lettuce Sandwich, Tomato Slice; makes = Open Garden Sandwich
+
+[stack open garden from tomato]
+items = Open Tomato Sandwich, Lettuce Leaf; makes = Open Garden Sandwich
+
+[stack garden sandwich]
+items = Open Garden Sandwich, Bread Slice; makes = Garden Sandwich
+
+# Club: meat and lettuce, either first.
+[stack open club from meat]
+items = Open Meat Sandwich, Lettuce Leaf; makes = Open Club Sandwich
+
+[stack open club from lettuce]
+items = Open Lettuce Sandwich, Cooked Meat Slice; makes = Open Club Sandwich
+
+[stack club sandwich]
+items = Open Club Sandwich, Bread Slice; makes = Club Sandwich
+
+[stack open strawberry sandwich]
+items = Bread Slice, Strawberry Slice; makes = Open Strawberry Sandwich
+
+[stack strawberry sandwich]
+items = Open Strawberry Sandwich, Bread Slice; makes = Strawberry Sandwich
+
+[stack open apple sandwich]
+items = Bread Slice, Apple Slice; makes = Open Apple Sandwich
+
+[stack apple sandwich]
+items = Open Apple Sandwich, Bread Slice; makes = Apple Sandwich
+
+[stack open berry sandwich]
+items = Bread Slice, Blueberry Full Ripe; makes = Open Berry Sandwich
+
+[stack berry sandwich]
+items = Open Berry Sandwich, Bread Slice; makes = Berry Sandwich
+
+[stack open pumpkin sandwich]
+items = Bread Slice, Pumpkin Slice; makes = Open Pumpkin Sandwich
+
+[stack pumpkin sandwich]
+items = Open Pumpkin Sandwich, Bread Slice; makes = Pumpkin Sandwich
+
+[stack open poultry sandwich]
+items = Bread Slice, Cooked Poultry Slice; makes = Open Poultry Sandwich
+
+[stack poultry sandwich]
+items = Open Poultry Sandwich, Bread Slice; makes = Poultry Sandwich
+
+[stack open mushroom sandwich]
+items = Bread Slice, Mushroom Slice; makes = Open Mushroom Sandwich
+
+[stack mushroom sandwich]
+items = Open Mushroom Sandwich, Bread Slice; makes = Mushroom Sandwich
+
+[stack open sweet sandwich]
+items = Bread Slice, Chocolate Piece; makes = Open Sweet Sandwich
+
+[stack sweet sandwich]
+items = Open Sweet Sandwich, Bread Slice; makes = Sweet Sandwich
+
+# What each dish does. Every dish also makes hunger drain much more slowly for a while (see config.txt).
+[dish Bread]
+buff = Hearty; heal = 0.75
+
+[dish Cornbread]
+buff = Swift; stat = speed; multiply = 1.15
+
+[dish Strawberry Pie]
+buff = Light Step; stat = speed; multiply = 1.1
+
+[dish Apple Pie]
+buff = Quick Learner; stat = xpboost; multiply = 1.25
+
+[dish Meat Pie]
+buff = Strong; stat = damage; multiply = 1.25
+
+[dish Vegetable Pie]
+buff = Tough; stat = damageprotection; multiply = 1.25
+
+[dish Glow Bun]
+buff = Glowing; stat = luminosity; add = 1
+
+[dish Berry Pie]
+buff = Fleet; stat = speed; multiply = 1.12
+
+[dish Pumpkin Pie]
+buff = Sturdy; stat = damageprotection; multiply = 1.15
+
+[dish Poultry Pie]
+buff = Fierce; stat = damage; multiply = 1.15
+
+[dish Mushroom Pie]
+buff = Lantern; stat = luminosity; add = 0.6
+
+[dish Sweet Pie]
+buff = Sugar Rush; stat = speed; multiply = 1.2
+
+[dish Meat Sandwich]
+buff = Strong; stat = damage; multiply = 1.25
+
+[dish Garden Sandwich]
+buff = Tough; stat = damageprotection; multiply = 1.25
+
+# The club has both the meat and the vegetable pies' buffs.
+[dish Club Sandwich]
+buff = Strong and Tough; stat = damage; multiply = 1.25; stat2 = damageprotection; multiply2 = 1.25
+
+[dish Strawberry Sandwich]
+buff = Light Step; stat = speed; multiply = 1.1
+
+[dish Apple Sandwich]
+buff = Quick Learner; stat = xpboost; multiply = 1.25
+
+[dish Berry Sandwich]
+buff = Fleet; stat = speed; multiply = 1.12
+
+[dish Pumpkin Sandwich]
+buff = Sturdy; stat = damageprotection; multiply = 1.15
+
+[dish Poultry Sandwich]
+buff = Fierce; stat = damage; multiply = 1.15
+
+[dish Mushroom Sandwich]
+buff = Lantern; stat = luminosity; add = 0.6
+
+[dish Sweet Sandwich]
+buff = Sugar Rush; stat = speed; multiply = 1.2
