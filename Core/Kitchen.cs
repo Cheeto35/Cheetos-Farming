@@ -84,20 +84,67 @@ namespace CheetosFarming
             return slice == null ? null : _cuts.FirstOrDefault(c => Same(c.Makes, slice.Trim()));
         }
 
-        // What these two pushed together become, either way round (null: nothing).
+        // What these two pushed together become, either way round (null: nothing). A written rule first; otherwise the
+        // sandwich made of the same layers: the same number of bread slices and the same fillings, in any order (two
+        // open halves join into one; two open halves of the same filling make that sandwich).
         public string Stack(string a, string b)
         {
             if (a == null || b == null) return null;
             a = a.Trim(); b = b.Trim();
-            KitchenStack t = _stacks.FirstOrDefault(x => (Same(x.A, a) && Same(x.B, b)) || (Same(x.A, b) && Same(x.B, a)));
-            return t != null ? t.Makes : null;
+            KitchenStack t = ExactStack(a, b);
+            if (t != null) return t.Makes;
+            var layers = Layers(a).Concat(Layers(b)).ToList();
+            int bread = layers.Count(Bread);
+            var fillings = new HashSet<string>(layers.Where(x => !Bread(x)), StringComparer.OrdinalIgnoreCase);
+            if (bread < 1 || bread > 2 || fillings.Count == 0) return null;
+            bool halves = bread == 2 && IsStackResult(a) && IsStackResult(b);
+            string best = null;
+            foreach (string made in _stacks.Select(x => x.Makes).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                var mine = Layers(made);
+                if (mine.Count(Bread) != bread) continue;
+                var mf = new HashSet<string>(mine.Where(x => !Bread(x)), StringComparer.OrdinalIgnoreCase);
+                if (!mf.SetEquals(fillings)) continue;
+                if (mine.Count == layers.Count) return made;   // the very same layers
+                if (best == null && halves) best = made;       // two open halves with the same filling twice
+            }
+            return best;
         }
 
-        // Is this item one end of a stack (so pushing it against things is worth watching)?
+        KitchenStack ExactStack(string a, string b)
+        {
+            return _stacks.FirstOrDefault(x => (Same(x.A, a) && Same(x.B, b)) || (Same(x.A, b) && Same(x.B, a)));
+        }
+
+        // Everything a stacked thing is made of (a club sandwich: 2 bread slices, a slice of meat and a leaf); a thing
+        // that isn't stacked is its own one layer.
+        public List<string> Layers(string item)
+        {
+            var into = new List<string>();
+            AddLayers(item, into, 0);
+            return into;
+        }
+
+        void AddLayers(string item, List<string> into, int depth)
+        {
+            KitchenStack t = depth < 8 ? _stacks.FirstOrDefault(x => Same(x.Makes, item)) : null;
+            if (t == null) { into.Add(item); return; }
+            AddLayers(t.A, into, depth + 1);
+            AddLayers(t.B, into, depth + 1);
+        }
+
+        static bool Bread(string layer) { return Same(layer, "Bread Slice"); }
+
         // Is it made by stacking (an open or closed sandwich)?
         public bool IsStackResult(string item) { return item != null && _stacks.Any(x => Same(x.Makes, item.Trim())); }
 
-        public bool IsStacked(string item) { return item != null && _stacks.Any(x => Same(x.A, item.Trim()) || Same(x.B, item.Trim())); }
+        // Is this a layer of some sandwich, or a sandwich (so pushing it against things is worth watching)?
+        public bool IsStacked(string item)
+        {
+            if (item == null) return false;
+            string n = item.Trim();
+            return _stacks.Any(x => Same(x.A, n) || Same(x.B, n) || Same(x.Makes, n));
+        }
 
         static bool Same(string a, string b) { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
 
@@ -278,7 +325,7 @@ namespace CheetosFarming
                         string[] two = List(Req(f, "items"));
                         if (two.Length != 2) throw new FormatException("a stack is exactly two items");
                         var stk = new KitchenStack { Id = name, A = two[0], B = two[1], Makes = Req(f, "makes") };
-                        if (Stack(stk.A, stk.B) != null) throw new FormatException("those two are stacked by another rule already");
+                        if (ExactStack(stk.A, stk.B) != null) throw new FormatException("those two are stacked by another rule already");
                         _stacks.Add(stk);
                         break;
                     case "dish":

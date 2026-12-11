@@ -5,18 +5,19 @@ using System.IO;
 using System.Linq;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(CheetosFarming.Main), "Cheetos Farming", "1.0.0", "Cheeto35")]
+[assembly: MelonInfo(typeof(CheetosFarming.Main), "Cheetos Farming", "1.1.0", "Cheeto35")]
 [assembly: MelonGame("Alta", "A Township Tale")]
 
 namespace CheetosFarming
 {
     public class Main : MelonMod
     {
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
         public static MelonLogger.Instance Log;
         public static bool IsServer;
         public static Settings Settings = new Settings();
         public static FarmClock Clock;
+        public static KitchenBook BuiltInKitchen; // the recipes built into the mod (the guide book is drawn from these)
         public static CropCatalog BuiltInCrops;   // the table built into the mod: decides every id
         public static CropCatalog Crops;          // the table in use: the server's override file, or the built-in one
         public static KitchenBook Kitchen;        // recipes and dishes: the server's kitchen.txt, or the built-in one
@@ -121,7 +122,7 @@ namespace CheetosFarming
         public static string LoadKitchen()
         {
             var w = new List<string>();
-            Kitchen = KitchenBook.Parse(Resource("kitchen.txt"), w);
+            Kitchen = BuiltInKitchen = KitchenBook.Parse(Resource("kitchen.txt"), w);
             foreach (string x in w) Log.Error("built-in kitchen: " + x);
             if (!IsServer || !File.Exists(KitchenPath)) return Kitchen.Recipes.Count() + " kitchen recipes";
             try

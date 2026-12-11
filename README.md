@@ -65,8 +65,12 @@ Cut a whole vegetable, fruit or mushroom with a knife or any other blade. You ge
 
 - A pumpkin only gives seeds when you cut it from whole.
 - A blueberry is too small to halve: cutting one turns it into a single seed.
-- The big cave mushroom drops its seeds when you cut it off the ground.
+- The poisonous cave mushroom gives its seeds when you cut a whole one.
+- The big cave mushroom drops its seeds when you cut it down, whether it grew in the mines or on your farm.
 - Harvests drop seeds too.
+- The kitchen's grinding wheel turns the smallest whole form of a plant into seeds, one each: a half, a pumpkin
+  piece, a blueberry, a strawberry, a cabbage, an apple core. Slices don't count. (Wheat and corn grind into flour
+  and cornmeal instead.)
 
 Seed pouches look like the game's pouch, in the crop's colour with a picture of it on the front. Several of the same
 kind go together in a pouch, which shows how many there are.
@@ -103,12 +107,14 @@ How you harvest depends on the crop.
   the pumpkins lying around the vine or the mushrooms off the top of the clump. The last one drops a few seeds and it
   grows more.
 
-### Optional: Pitchfork and axe
+### Optional: Pitchfork, axe and shovel
 
 - **Pitchfork.** Push it into a fresh plot's soil three times to turn the soil. The next crop grows 25% faster. On a
   plot that already has something growing, three pushes clear it (anything ripe is harvested first).
 - **Axe.** To get rid of a plant you don't want any more, like an old bush or vine, chop it at the base with an axe,
   the same as felling one of the game's saplings. One hit cuts it down and frees the spot.
+- **Shovel.** Dig into an existing plot three times with a shovel to get rid of it. The ground goes back to normal,
+  and whatever was growing there goes with it.
 
 ### While you're away
 
@@ -189,13 +195,17 @@ bowl.
 
 ### Grind
 
-Put up to 5 wheat or corn in the grinding wheel's slot and turn the crank two full turns. The whole batch comes out
-as flour or cornmeal on the tray beside it. Clear the tray before you grind the next batch.
+Put wheat or corn in the grinding wheel's slot (it holds up to 3 hand stacks) and turn the crank two full turns. One
+wheat or corn comes out as flour or cornmeal on the tray beside it; keep turning to grind the rest.
+
+The grinding wheel also makes seeds: put in the smallest whole form of any other plant (a half, a pumpkin piece, a
+blueberry, a strawberry, a cabbage, an apple core) and each two turns of the crank grind one into a seed. Clear the tray before you grind
+something different.
 
 ### Mix
 
-Pour water into the bowl, put the ingredients in its three slots (up to 5 of one thing per slot) and turn the crank
-two full turns. The ingredients and the water get used up, and the dough or raw pie lands on the tray. Anything the
+Pour water into the bowl, put the ingredients in its three slots (each holds up to 3 hand stacks of one thing) and turn the crank
+two full turns to mix one recipe. The ingredients and the water get used up, and the dough or raw pie lands on the tray. Anything the
 recipe didn't need stays in its slot.
 
 ### Bake
@@ -217,7 +227,7 @@ Turning a crank backwards does nothing. Anything left in a slot stays there, eve
 You don't need a station for this, just a knife or another blade.
 
 - Meat, drumsticks, apples, tomatoes and mushrooms cut into the game's halves first (a pumpkin into its pieces). Cut
-  a half again for 2 slices.
+  a half again for 2 slices. Cooked halves and pieces cut the same way.
 - A loaf of bread cuts into 4 slices, a cabbage into 3 lettuce leaves, a strawberry into 2 slices and a chocolate egg
   into 3 pieces.
 
@@ -225,7 +235,9 @@ You can eat any slice, but the slices only add up to what the whole thing was wo
 
 To make a sandwich, hold a bread slice, touch a filling to it and let go of the filling. The two join into an open
 sandwich that stays in your hand. A filling dropped onto a slice that's lying down joins it too. Add more fillings the
-same way, then close it with a second slice of bread.
+same way, then close it with a second slice of bread. Fillings can go on in any order, and two open halves pushed
+together join into one sandwich (two open meat halves make a Meat Sandwich, an open lettuce half and an open meat half
+make a Club Sandwich).
 
 Slices, sandwiches, pies, corn batter and cornbread are held by the rim and flat in your hand, like a coin. Bread is
 held along the loaf.

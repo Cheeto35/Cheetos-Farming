@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.0
+
+- The grinding wheel turns the smallest whole form of a plant (a half, a pumpkin piece, a berry, a cabbage, an apple
+  core) into seeds, one each.
+- The grinding wheel's and the mixing bowl's slots hold up to 3 hand stacks, like the oven's. They still make one
+  recipe each time the crank goes round.
+- Cooked halves and pumpkin pieces cut into slices, the same as raw ones.
+- Sandwich fillings go on in any order, and two open halves join into one sandwich.
+- Digging into an existing plot three times with a shovel gets rid of it.
+- Fixed: the Hoe Head could only be forged by hammering where a spade's blade would be; its forging spots are on
+  its blade now.
+- Fixed: water couldn't be poured into the kitchen's mixing bowl on a server that had no farm plots yet.
+- Fixed: there was no way to get Big Cave Mushroom seeds. Cutting down one of the big mushrooms in the mines now
+  drops 2 seeds, however long it's been there.
+- Fixed: moving the kitchen while nobody was near it left the old building standing; it's now removed as soon as
+  it loads.
+- The kitchen's guide book is drawn from the mod's built-in recipes, the same on the server and in players' games, and
+  a page that can't be drawn is left blank instead of losing the whole book (and with it the lectern). If the lectern
+  is still missing, the server log says why.
+
 ## 1.0.0
 
 First release.

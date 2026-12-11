@@ -159,6 +159,19 @@ items = MushroomBrown Half Ripe, MushroomRed Half Ripe; makes = Mushroom Slice; 
 [cut pumpkin]
 items = pumpkin piece ripe; makes = Pumpkin Slice; count = 2
 
+# Cooked halves and pieces cut into the same slices (each slice worth its share of the cooked one).
+[cut cooked apple]
+items = Apple Half Cooked; makes = Apple Slice; count = 2
+
+[cut cooked tomato]
+items = Tomato Half Cooked; makes = Tomato Slice; count = 2
+
+[cut cooked mushroom]
+items = MushroomBrown Half Cooked, MushroomRed Half Cooked; makes = Mushroom Slice; count = 2
+
+[cut cooked pumpkin]
+items = pumpkin piece cooked; makes = Pumpkin Slice; count = 2
+
 [cut strawberry]
 items = Strawberry; makes = Strawberry Slice; count = 2
 

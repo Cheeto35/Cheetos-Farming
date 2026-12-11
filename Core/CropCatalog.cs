@@ -16,6 +16,10 @@ namespace CheetosFarming
         public IEnumerable<CropDef> All { get { return _all; } }
         public CropDef Get(string id) { CropDef d; return id != null && _byId.TryGetValue(id, out d) ? d : null; }
         public CropDef BySource(string prefabName) { CropDef d; return prefabName != null && _bySource.TryGetValue(prefabName.Trim(), out d) ? d : null; }
+        // The crop whose ripe plant is this game thing (ripe =; the mines' Large Cave Mushroom is the big cave mushroom's).
+        public CropDef ByRipe(string prefabName) { return prefabName == null ? null : _all.FirstOrDefault(d => d.RipePrefab != null && string.Equals(d.RipePrefab, prefabName.Trim(), StringComparison.OrdinalIgnoreCase)); }
+        // The crop whose seeds this grinds into (grind =), or null.
+        public CropDef ByGrind(string item) { return item == null ? null : _all.FirstOrDefault(d => d.GrindFrom.Any(g => string.Equals(g, item.Trim(), StringComparison.OrdinalIgnoreCase))); }
         public CropDef BySeedHash(uint hash) { CropDef d; return _bySeed.TryGetValue(hash, out d) ? d : null; }
 
         public static CropCatalog Parse(string text, List<string> warnings)
@@ -95,6 +99,8 @@ namespace CheetosFarming
                     }
                     if (d.BushScale <= 0 || d.BushScale > 1 || (d.BushScaleUp != -1f && (d.BushScaleUp <= 0 || d.BushScaleUp > 1))) throw new FormatException("bush_scale must be above 0 and at most 1");
                 }
+                string gr;
+                if (f.TryGetValue("grind", out gr) && gr.Trim().Length > 0) d.GrindFrom = gr.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
                 string cs;
                 if (f.TryGetValue("cut_seeds", out cs) && cs.Trim().Length > 0)
                 {

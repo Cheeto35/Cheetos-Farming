@@ -39,6 +39,7 @@ namespace CheetosFarming
         public float BushScale = 1f;    // bush_scale = how big that is in the plot (the game's are full size trees)
         public float BushScaleUp = -1f; // bush_scale = width x height: how tall it is, if not as the width
         public float BushHeight { get { return BushScaleUp > 0 ? BushScaleUp : BushScale; } }
+        public string[] GrindFrom = new string[0]; // grind = what goes in the grinding wheel for one seed each (the smallest whole form: halves, pieces, berries)
         public int CutSeeds;            // cut_seeds = cut whole with a blade, one becomes this many seeds and is used up (blueberries); 0: halves and seeds_per_cut
         public string StewAs;           // stew_as = the game's stew part it stands in for (Potato, Eggplant, Berries...; none: not a stew food)
         public bool SpawnsWild;         // grows wild near players (the mod's new crops), picked by hand for produce and seeds

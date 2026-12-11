@@ -69,7 +69,7 @@ namespace CheetosFarming
             OwnMouldComponent(item);
             NetworkPrefab t = Clone(src, name, hash);
             Compat.SetPickupItem(t.GetComponent<Pickup>(), item);
-            if (!fork) HoeBladeSolid(t);
+            if (!fork) { HoeBladeSolid(t); HoeForgeSpots(t); }
             if (!Main.IsServer)
             {
                 try
@@ -92,6 +92,24 @@ namespace CheetosFarming
         // back up frees it). Server and players' games alike (the shape must be the same everywhere).
         public static readonly Vector3 HoeBladeCentre = new Vector3(0f, -0.16f, 0.078f), HoeBladeSize = new Vector3(0.32f, 0.27f, 0.075f);
         public static readonly Vector3 HoeNeckCentre = new Vector3(0f, 0f, -0.11f), HoeNeckSize = new Vector3(0.055f, 0.045f, 0.25f);
+        // Where the hammer has to land to forge the Hoe Head: the Spade Head's four forging spots lie along its flat
+        // plate, which the hoe doesn't have (its blade hangs down from the neck), so hammering the blade missed them
+        // all. They're spread over the blade's face instead, two across and two down. Server and players' games alike.
+        static void HoeForgeSpots(NetworkPrefab t)
+        {
+            Alta.Blacksmithing.ForgedPoint[] spots = t.GetComponentsInChildren<Alta.Blacksmithing.ForgedPoint>(true).OrderBy(p => p.name).ToArray();
+            if (spots.Length == 0) { Main.Log.Warning("the Hoe Head has no forging spots"); return; }
+            float dx = HoeBladeSize.x * 0.25f, dy = HoeBladeSize.y * 0.22f;
+            Vector3[] at =
+            {
+                HoeBladeCentre + new Vector3(-dx, dy, 0f), HoeBladeCentre + new Vector3(-dx, -dy, 0f),
+                HoeBladeCentre + new Vector3(dx, dy, 0f), HoeBladeCentre + new Vector3(dx, -dy, 0f),
+            };
+            for (int i = 0; i < spots.Length; i++)
+                spots[i].transform.position = t.transform.TransformPoint(at[i % at.Length]);
+            Report.Add("hoe head: " + spots.Length + " forging spots moved onto the blade");
+        }
+
         static void HoeBladeSolid(NetworkPrefab t)
         {
             Transform hc = t.transform.Find("Head Collision");

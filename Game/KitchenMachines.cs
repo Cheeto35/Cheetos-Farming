@@ -139,9 +139,9 @@ namespace CheetosFarming
                 if (role == "fuel" || m.Kind == "oven") return;
                 string name = ItemName(pickup);
                 if (name == null || Main.Kitchen == null) { result = false; return; }
-                bool usable = m.Kind == "bowl" ? Main.Kitchen.Uses("bowl", name) : Main.Kitchen.Single(m.Kind, name) != null;
+                bool usable = m.Kind == "bowl" ? Main.Kitchen.Uses("bowl", name) : Main.Kitchen.Single(m.Kind, name) != null || (m.Kind == "grinder" && Main.Crops.ByGrind(name) != null);
                 string have = DockedName(d);
-                result = usable && (have == null || have == name) && d.QuantityStored < KitchenRules.MaxBatch;
+                result = usable && (have == null || have == name) && d.QuantityStored < Holds(pickup.Item);
             };
         }
 
@@ -236,19 +236,36 @@ namespace CheetosFarming
             return m.Last;
         }
 
+        // How many of an item a kitchen slot or tray holds (3 hand stacks of it).
+        static int Holds(Item item) { return KitchenRules.SlotHolds(item != null && item.IsStackable ? item.DockedStackSize : 1); }
+
+        static int Holds(string itemName)
+        {
+            NetworkPrefab p = itemName != null ? (FarmPrefabs.Named(itemName) ?? Compat.FindPrefab(itemName)) : null;
+            Pickup pk = p != null ? p.GetComponent<Pickup>() : null;
+            return Holds(pk != null ? pk.Item : null);
+        }
+
         static string Grind(KitchenMachine m)
         {
             PickupDock inD = m.Dock("in1"), outD = m.Dock("out");
             if (inD == null || outD == null) return "the grinding wheel isn't complete";
             string name = DockedName(inD);
             KitchenRecipe r = name != null ? Main.Kitchen.Single("grinder", name) : null;
-            if (r == null) return "nothing to grind";
-            int made;
-            if (!KitchenRules.GrinderBatch(name, inD.QuantityStored, DockedName(outD), outD.QuantityStored, r.Makes, out made))
-                return "take the " + DockedName(outD) + " out first";
-            inD.DestroyAmount(inD.QuantityStored);
-            Put(outD, r.Makes, made * r.Count);
-            return "ground " + made + " " + name + " into " + r.Makes;
+            // The smallest whole form of a plant (a half, a piece, a berry) grinds into its seeds, one each.
+            CropDef seeds = r == null && name != null ? Main.Crops.ByGrind(name) : null;
+            if (r == null && seeds == null) return "nothing to grind";
+            string product = r != null ? r.Makes : Ids.SeedName(seeds);
+            // One recipe a turn (a recipe's worth of the grain into its flour, or one plant piece into one seed); the
+            // slot holds plenty to work through.
+            int need = r != null && r.Needs.Count > 0 ? Math.Max(1, r.Needs.First().Value) : 1;
+            int makes = r != null ? r.Count : KitchenRules.SeedsFromGrinding(1);
+            int take, made;
+            if (!KitchenRules.GrindOnce(name, inD.QuantityStored, DockedName(outD), outD.QuantityStored, product, need, makes, Holds(product) * 3, out take, out made))
+                return inD.QuantityStored < need ? "not enough " + name + " to grind" : "take the " + DockedName(outD) + " out first";
+            inD.DestroyAmount(take);
+            Put(outD, product, made);
+            return "ground " + take + " " + name + " into " + made + " " + product + " (" + inD.QuantityStored + " left)";
         }
 
         static string Stir(KitchenMachine m)
@@ -262,7 +279,7 @@ namespace CheetosFarming
             KitchenRecipe r = Main.Kitchen.MatchBowl(contents, water, out take);
             if (r == null) return "the bowl's mix (" + string.Join(", ", contents.Select(c => c.Value + " " + c.Key).ToArray()) + ") doesn't make anything" + (water ? "" : " (no water in it)");
             string have = DockedName(outD);
-            if (have != null && (have != r.Makes || outD.QuantityStored + r.Count > KitchenRules.MaxBatch)) return "take the " + have + " out first";
+            if (have != null && (have != r.Makes || outD.QuantityStored + r.Count > Holds(r.Makes) * 3)) return "take the " + have + " out first";
             foreach (var t in take)
             {
                 int left = t.Value;
@@ -321,7 +338,8 @@ namespace CheetosFarming
         {
             if (count <= 0) return;
             if (d.QuantityStored > 0) { d.QuantityStored += count; return; }
-            NetworkPrefab p = FarmPrefabs.Named(item) ?? Compat.FindPrefab(item);
+            CropDef seedOf = Main.Crops.All.FirstOrDefault(c => string.Equals(Ids.SeedName(c), item, StringComparison.OrdinalIgnoreCase));
+            NetworkPrefab p = seedOf != null ? FarmPrefabs.Get(seedOf.SeedHash) : (FarmPrefabs.Named(item) ?? Compat.FindPrefab(item));
             if (p == null) { Main.Log.Warning("kitchen: no '" + item + "' to make"); return; }
             SpawnHelper.SpawnDocked(p.Hash, count, SpawnData.DontGenerate, d);
         }

@@ -161,7 +161,7 @@ namespace CheetosFarming
         {
             string ours;
             if (ItemGlyphs.TryGetValue(item, out ours)) return Ours[ours];
-            IEnumerable<string> group = Main.Kitchen != null ? Main.Kitchen.GroupItems(item) : null;
+            IEnumerable<string> group = Book != null ? Book.GroupItems(item) : null;
             string first = group != null ? group.First() : item;
             NetworkPrefab p = FarmPrefabs.Named(first) ?? Compat.FindPrefab(first);
             Pickup pk = p != null ? p.GetComponent<Pickup>() : null;
@@ -179,39 +179,72 @@ namespace CheetosFarming
 
         static readonly MethodInfo Segments = typeof(GeneratedPageProvider<Alta.Crafting.GenericCraftingRecipe>).GetMethod("GenerateCircleSegments", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.FlattenHierarchy);
 
+        // The book is drawn from the recipes built into the mod, the same on the server and in players' games (a page's
+        // id is its place in the book, so both sides must make the same pages, whatever a server's kitchen.txt says).
+        static KitchenBook Book { get { return Main.BuiltInKitchen ?? Main.Kitchen; } }
+
+        // One page, made safely: a page that can't be drawn is left blank (and said in the log) rather than losing the
+        // whole book, and with it the kitchen's lectern.
+        static void Add(List<Page> pages, string what, Func<Page> make)
+        {
+            Page p = null;
+            try { p = make(); }
+            catch (Exception e) { Main.Log.Warning("kitchen book: couldn't draw the page for " + what + ", it's left blank: " + e.Message); }
+            if (p == null)
+            {
+                p = ScriptableObject.CreateInstance<Page>();
+                p.name = "Cheetos Farming Kitchen Book " + what;
+                UnityEngine.Object.DontDestroyOnLoad(p);
+            }
+            pages.Add(p);
+        }
+
         static List<Page> Pages()
         {
             var pages = new List<Page>();
-            pages.Add(Overview());
+            Add(pages, "the overview", Overview);
             foreach (string station in new[] { "grinder", "bowl", "oven" })
-                foreach (KitchenRecipe r in Main.Kitchen.Recipes.Where(x => x.Station == station))
+                foreach (KitchenRecipe recipe in Book.Recipes.Where(x => x.Station == station))
                 {
-                    // Only what goes in (the station in the corner says where), its marks the least it takes (a batch
-                    // can be bigger); water as a drop.
-                    var stuff = new List<KeyValuePair<Glyph, int>>();
-                    foreach (var n in r.Needs) stuff.Add(new KeyValuePair<Glyph, int>(Of(n.Key), n.Value));
-                    if (r.Water) stuff.Add(new KeyValuePair<Glyph, int>(Ours["water"], 1));
-                    // What it's made of, small on the edge of what it makes (a strawberry on a strawberry pie).
-                    string from = Main.Kitchen.MadeFrom(r.Makes);
-                    Glyph hint = from != null ? Of(from) : null;
-                    if (hint == Of(r.Makes) || station == "grinder") hint = null;   // the sacks already show their grain
-                    pages.Add(RecipePage(r.Makes, Ours[station], Of(r.Makes), r.Count, stuff, hint));
+                    KitchenRecipe r = recipe;
+                    string st = station;
+                    Add(pages, r.Makes, delegate
+                    {
+                        // Only what goes in (the station in the corner says where), its marks the least it takes (a batch
+                        // can be bigger); water as a drop.
+                        var stuff = new List<KeyValuePair<Glyph, int>>();
+                        foreach (var n in r.Needs) stuff.Add(new KeyValuePair<Glyph, int>(Of(n.Key), n.Value));
+                        if (r.Water) stuff.Add(new KeyValuePair<Glyph, int>(Ours["water"], 1));
+                        // What it's made of, small on the edge of what it makes (a strawberry on a strawberry pie).
+                        string from = Book.MadeFrom(r.Makes);
+                        Glyph hint = from != null ? Of(from) : null;
+                        if (hint == Of(r.Makes) || st == "grinder") hint = null;   // the sacks already show their grain
+                        return RecipePage(r.Makes, Ours[st], Of(r.Makes), r.Count, stuff, hint);
+                    });
                 }
             // Cutting (a knife in the corner): the whole thing round the slices, as many marks as it gives.
-            foreach (KitchenCut c in Main.Kitchen.Cuts)
+            foreach (KitchenCut cut in Book.Cuts)
             {
-                string first = c.Items.First();
-                var stuff = new List<KeyValuePair<Glyph, int>> { new KeyValuePair<Glyph, int>(Of(first), 1) };
-                pages.Add(RecipePage(c.Makes + " (cut " + c.Id + ")", Ours["knife"], Of(c.Makes), c.Count, stuff, Of(first)));
+                KitchenCut c = cut;
+                Add(pages, c.Makes, delegate
+                {
+                    string first = c.Items.First();
+                    var stuff = new List<KeyValuePair<Glyph, int>> { new KeyValuePair<Glyph, int>(Of(first), 1) };
+                    return RecipePage(c.Makes + " (cut " + c.Id + ")", Ours["knife"], Of(c.Makes), c.Count, stuff, Of(first));
+                });
             }
             // Sandwiches (a hand in the corner): each finished sandwich with every layer that goes in it.
-            foreach (KitchenStack t in Main.Kitchen.Stacks.Where(x => Main.Kitchen.Dish(x.Makes) != null))
+            foreach (KitchenStack stack in Book.Stacks.Where(x => Book.Dish(x.Makes) != null))
             {
-                var layers = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-                Layers(t.Makes, layers, 0);
-                var stuff = layers.Select(kv => new KeyValuePair<Glyph, int>(Of(kv.Key), kv.Value)).ToList();
-                string filling = layers.Keys.FirstOrDefault(k => !k.Equals("Bread Slice", StringComparison.OrdinalIgnoreCase));
-                pages.Add(RecipePage(t.Makes, Ours["hand"], Of(t.Makes), 1, stuff, filling != null ? Of(filling) : null));
+                KitchenStack t = stack;
+                Add(pages, t.Makes, delegate
+                {
+                    var layers = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                    Layers(t.Makes, layers, 0);
+                    var stuff = layers.Select(kv => new KeyValuePair<Glyph, int>(Of(kv.Key), kv.Value)).ToList();
+                    string filling = layers.Keys.FirstOrDefault(k => !k.Equals("Bread Slice", StringComparison.OrdinalIgnoreCase));
+                    return RecipePage(t.Makes, Ours["hand"], Of(t.Makes), 1, stuff, filling != null ? Of(filling) : null);
+                });
             }
             return pages;
         }
@@ -219,7 +252,7 @@ namespace CheetosFarming
         // Everything a stacked thing is made of, counted (a club sandwich: 2 bread slices, a leaf, a slice of meat).
         static void Layers(string item, Dictionary<string, int> into, int depth)
         {
-            KitchenStack t = depth < 8 ? Main.Kitchen.Stacks.FirstOrDefault(x => string.Equals(x.Makes, item, StringComparison.OrdinalIgnoreCase)) : null;
+            KitchenStack t = depth < 8 ? Book.Stacks.FirstOrDefault(x => string.Equals(x.Makes, item, StringComparison.OrdinalIgnoreCase)) : null;
             if (t == null) { int n; into.TryGetValue(item, out n); into[item] = n + 1; return; }
             Layers(t.A, into, depth + 1);
             Layers(t.B, into, depth + 1);

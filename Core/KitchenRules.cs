@@ -1,3 +1,5 @@
+using System;
+
 namespace CheetosFarming
 {
     // Rules for the town kitchen's machines that don't touch the game.
@@ -63,6 +65,10 @@ namespace CheetosFarming
             return list;
         }
 
+        // Whether the server watches hands and pours (planting, watering, filling the mixing bowl): while there are farm
+        // plots, an old portable kitchen, or a kitchen hall. A new server has the hall before anyone digs a plot.
+        public static bool HandWorkNeeded(int plots, int oldKitchens, int kitchenHalls) { return plots > 0 || oldKitchens > 0 || kitchenHalls > 0; }
+
         // How many of what's in the oven's middle slot one bake cooks: 5 at a time.
         public static int OvenBake(int inSlot) { return System.Math.Max(0, System.Math.Min(inSlot, MaxBatch)); }
 
@@ -81,14 +87,34 @@ namespace CheetosFarming
         public static int DishBites(int bites) { return bites + System.Math.Max(1, (bites + 3) / 4); }
         public static float DishBiteSeconds(float seconds) { return seconds * 1.2f; }
 
+        // How many of one thing a kitchen slot holds (the grinder's, the mixing bowl's and the oven's alike): 3 hand
+        // stacks of it, or a batch of 5 of something that comes one at a time.
+        public static int SlotHolds(int stackSize) { return OvenHolds(stackSize); }
+
+        // Grinding the smallest whole form of a plant (a half, a piece, a berry): one seed for each.
+        public static int SeedsFromGrinding(int items) { return Math.Max(0, items); }
+
+        // One turn's grinding: one recipe's worth of what's in the slot ("need" of it) into "makes" of the product, if
+        // the tray is empty or already holds the product and has room for it. The slot can hold much more; it's worked
+        // through a recipe at a time.
+        public static bool GrindOnce(string inItem, int inCount, string outItem, int outCount, string product, int need, int makes, int outMax, out int take, out int made)
+        {
+            take = 0; made = 0;
+            if (inItem == null || product == null || need < 1 || inCount < need) return false;
+            if (outCount > 0 && outItem != product) return false;
+            if (outCount + makes > outMax) return false;
+            take = need; made = makes;
+            return true;
+        }
+
         // Grinding a batch: everything in the input becomes the product, if the output is empty (or already holds the
         // product) and has room for it all. Nothing happens otherwise, so nothing is lost.
-        public static bool GrinderBatch(string inItem, int inCount, string outItem, int outCount, string product, out int made)
+        public static bool GrinderBatch(string inItem, int inCount, string outItem, int outCount, string product, out int made, int outMax = MaxBatch)
         {
             made = 0;
             if (inItem == null || inCount <= 0 || product == null) return false;
             if (outCount > 0 && outItem != product) return false;
-            if (outCount + inCount > MaxBatch) return false;
+            if (outCount + inCount > outMax) return false;
             made = inCount;
             return true;
         }
@@ -109,6 +135,30 @@ namespace CheetosFarming
             Progress += deltaDegrees;
             if (Progress < _perAction) return false;
             Progress = 0f;
+            return true;
+        }
+    }
+
+    // Counts digs on each thing (a plot, by its key): the Needed'th dig within Window seconds of the one before is
+    // reported once and the count starts over.
+    public sealed class DigTally
+    {
+        readonly int _needed;
+        readonly float _window;
+        readonly System.Collections.Generic.Dictionary<string, int> _count = new System.Collections.Generic.Dictionary<string, int>();
+        readonly System.Collections.Generic.Dictionary<string, float> _last = new System.Collections.Generic.Dictionary<string, float>();
+
+        public DigTally(int needed, float window) { _needed = Math.Max(1, needed); _window = window; }
+
+        public bool Dig(string key, float now)
+        {
+            if (key == null) return false;
+            int n; float last;
+            if (!_count.TryGetValue(key, out n) || !_last.TryGetValue(key, out last) || now - last > _window) n = 0;
+            n++;
+            _last[key] = now;
+            if (n < _needed) { _count[key] = n; return false; }
+            _count.Remove(key); _last.Remove(key);
             return true;
         }
     }

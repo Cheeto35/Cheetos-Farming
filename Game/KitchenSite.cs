@@ -79,6 +79,13 @@ namespace CheetosFarming
                 Main.Log.Msg("kitchen: removed an old " + old.name + " at " + old.transform.position.ToString("F1") + " (the kitchen is a building in town now)");
                 PlotStore.DestroyEntity(old);
             }
+            // A kitchen left standing where it was before a move (it wasn't loaded when it moved) goes as soon as it
+            // loads; what's in its slots drops where it stood.
+            foreach (NetworkEntity stray in Houses().Where(h => (h.transform.position - Spot).sqrMagnitude > AdoptWithin * AdoptWithin).ToList())
+            {
+                Main.Log.Msg("kitchen: removing the old kitchen at " + stray.transform.position.ToString("F1") + " (it moved to " + Spot.ToString("F1") + ")");
+                Remove(stray, true);
+            }
             bool near = Compat.Players().Any(p => (p.PlayerController.transform.position - Spot).sqrMagnitude < NearPlayer * NearPlayer);
             if (!near) { _playerSince = -1f; return; }
             if (_playerSince < 0) _playerSince = Time.realtimeSinceStartup;
@@ -252,6 +259,7 @@ namespace CheetosFarming
         // A new piece of furniture is near the house from now on (the list was read before it was set out).
         static void Noted(NetworkEntity e) { if (e != null && _nearby != null) _nearby.Add(e); }
 
+        static readonly HashSet<string> Missing = new HashSet<string>();
         static int SpawnMissingFurniture(Transform house)
         {
             int n = 0;
@@ -260,7 +268,11 @@ namespace CheetosFarming
                 Vector3 at = FurnitureAt(house, f);
                 if (FindFurniture(f, at) != null) continue;
                 NetworkPrefab p = f.Hash != 0 ? FarmPrefabs.Get(f.Hash) : Compat.FindPrefab(f.Name);
-                if (p == null) { Main.Log.Warning("kitchen: no '" + f.Name + "' prefab"); continue; }
+                if (p == null)
+                {
+                    if (Missing.Add(f.Name)) Main.Log.Warning("kitchen: no '" + f.Name + "' prefab, so the kitchen has none" + (f.Hash == Ids.KitchenLectern ? " (the guide book didn't load: see the error above)" : ""));
+                    continue;
+                }
                 NetworkEntity made = PlotStore.SpawnItemRot(p, at, house.rotation * Quaternion.Euler(0f, f.Yaw, 0f) * Quaternion.Euler(f.Pitch, 0f, 0f));
                 if (made != null) { n++; Noted(made); }
             }

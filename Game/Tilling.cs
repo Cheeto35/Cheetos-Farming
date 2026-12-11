@@ -38,6 +38,19 @@ namespace CheetosFarming
 
         static float Flat(Vector3 d) { d.y = 0f; return d.magnitude; }
 
+        // Digging into an existing plot with a shovel three times (each within StrikeWindow of the last) removes it:
+        // the ground goes back to how it was, and whatever grew there goes with it.
+        static readonly DigTally ShovelDigs = new DigTally(StrikesNeeded, StrikeWindow);
+        public static void OnShovelDig(Vector3 hit)
+        {
+            if (!Main.Settings.Enabled) return;
+            PlotRuntime r = PlotStore.At(hit);
+            if (r == null || !r.Contains(hit, 0.15f)) return;
+            if (!ShovelDigs.Dig(r.State.Key, Time.realtimeSinceStartup)) { Main.Log.Msg("shovel dig on plot " + r.State.Key); return; }
+            PlotStore.Remove(r, "dug up with a shovel");
+            LastResult = "dug up the plot";
+        }
+
         // Makes a plot at the grid cell holding this point, if the ground there can be farmed.
         public static string TryTill(Vector3 hit)
         {
@@ -101,6 +114,8 @@ namespace CheetosFarming
                 if (FarmPrefabs.PartOf(__instance, Ids.Hoe, Ids.HoeHead)) Tilling.OnHoeStrike((Vector3)Pivot.GetValue(__instance));
                 // A Pitchfork Head sticking into a plot is a stab (counted like the hoe's strikes).
                 else if (FarmPrefabs.PartOf(__instance, Ids.PitchforkHead)) Pitchfork.OnStab((Vector3)Pivot.GetValue(__instance));
+                // Any other digging tool (the game's shovel) digging into a plot: three digs remove it.
+                else Tilling.OnShovelDig((Vector3)Pivot.GetValue(__instance));
             }
             catch (Exception e) { Main.Log.Warning("hoe strike: " + e.Message); }
         }

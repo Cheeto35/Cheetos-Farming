@@ -28,7 +28,7 @@ namespace CheetosFarming
                     Soon.Remove(kv);
                     PlotStore.DestroyEntity(kv.Key);
                 }
-            if (!Main.Settings.Enabled || (PlotStore.Count == 0 && KitchenMarker.Live.Count == 0)) return;
+            if (!Main.Settings.Enabled || !KitchenRules.HandWorkNeeded(PlotStore.Count, KitchenMarker.Live.Count, KitchenHouseMarker.Live.Count)) return;
             float t = Time.realtimeSinceStartup;
             if (t < _next) return;
             _next = t + 0.25f;

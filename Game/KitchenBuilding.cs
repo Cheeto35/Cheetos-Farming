@@ -358,7 +358,13 @@ namespace CheetosFarming
                 tr.Field("excludedTags").SetValue(new List<PickupTag>());
                 tr.Field("includedItems").SetValue(KitchenItems(output));
             }
-            tr.Field("maxContainedStacks").SetValue(KitchenRules.MaxBatch);
+            if (fuel) tr.Field("maxContainedStacks").SetValue(KitchenRules.MaxBatch);
+            else
+            {
+                // The grinder's and the bowl's slots hold 3 hand stacks of one thing, like the oven's; the trays any batch.
+                tr.Field("maxContainedStacks").SetValue(output ? -1 : KitchenRules.OvenHandStacks);
+                OvenDockStacking.Settings.Add(s);
+            }
             if (output) tr.Field("isHandDockingAllowed").SetValue(false);
             DockSettings[name] = s;
             return s;
@@ -387,6 +393,12 @@ namespace CheetosFarming
         static List<Item> KitchenItems(bool made)
         {
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            // What grinds into seeds goes in; the seeds come out.
+            if (Main.BuiltInCrops != null)
+                foreach (CropDef d in Main.BuiltInCrops.All.Where(x => x.GrindFrom.Length > 0))
+                {
+                    if (made) names.Add(Ids.SeedName(d)); else foreach (string g in d.GrindFrom) names.Add(g);
+                }
             if (Main.Kitchen != null)
                 foreach (KitchenRecipe r in Main.Kitchen.Recipes)
                 {

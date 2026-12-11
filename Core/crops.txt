@@ -22,6 +22,8 @@
 # visuals  = the models shown for sprout, growing and ripe: a game prefab by name ("Apple Tree * 0.28" shows it at
 #            that size, "Blueberry Tree * 0.5 x 0.3" that wide and tall), or farm:<model> for one of the mod's own models.
 # wild     = items you can cut up into this crop's seeds.
+# grind    = what grinds into this crop's seeds in the kitchen's grinding wheel, one seed each: the smallest whole
+#            form of the plant (a half, a piece, a berry), never a slice.
 # cut_seeds = cut with a blade, one of them becomes this many seeds and is used up (blueberries are too small to
 #            halve). Without it, cutting gives the game's halves and seeds_per_cut seeds.
 # wild_spawn = yes, no or a weight: the crop grows wild in the wild areas (beside the kitchen, the Upper Town
@@ -41,6 +43,7 @@ regrows = no
 produce_at = roots
 visuals = farm:sprout, Potato Plant Stage 2, Potato Full Ripe
 wild = Potato Full Ripe, Potato Full Unripe
+grind = Potato Half Ripe
 wild_spawn = 1
 
 [apple]
@@ -56,6 +59,7 @@ bush = Apple Tree
 bush_scale = 0.27
 visuals = Apple Tree Stage 2, Apple Tree * 0.27, Apple Tree * 0.27
 wild = Apple Full Ripe, Apple Full Unripe
+grind = Apple Half Ripe, Apple Core Ripe
 
 [blueberry]
 name = Blueberry
@@ -70,6 +74,7 @@ bush = Blueberry Tree
 bush_scale = 0.45
 visuals = Blueberry Tree Stage 2, Blueberry Tree * 0.45, Blueberry Tree * 0.45
 wild = Blueberry Full Ripe, Blueberry Full Unripe
+grind = Blueberry Full Ripe
 cut_seeds = 1
 
 [eggplant]
@@ -85,6 +90,7 @@ bush = Eggplant Tree
 bush_scale = 0.25
 visuals = Eggplant Tree Stage 2, Eggplant Tree * 0.25, Eggplant Tree * 0.25
 wild = Eggplant Full Ripe, Eggplant Full Unripe
+grind = Eggplant Half Ripe
 
 [tomato]
 name = Tomato
@@ -99,6 +105,7 @@ bush = Tomato Tree
 bush_scale = 0.45
 visuals = Tomato Tree Stage 2, Tomato Tree * 0.45, Tomato Tree * 0.45
 wild = Tomato Full Ripe, Tomato Full Unripe
+grind = Tomato Half Ripe
 
 [pumpkin]
 name = Pumpkin
@@ -113,6 +120,7 @@ produce_at = ground
 produce_spread = 0.75
 visuals = farm:sprout, Pumpkin Tree Stage 2, Pumpkin Tree Stage 3
 wild = pumpkin full ripe, pumpkin full unripe
+grind = pumpkin piece ripe
 
 [carrot]
 name = Carrot
@@ -126,6 +134,7 @@ produce_at = roots
 produce_turn = 0, 0, 90
 visuals = farm:sprout, farm:plant_carrot, Carrot Full Ripe
 wild = Carrot Full Ripe, Carrot Full Unripe
+grind = Carrot Half Ripe
 wild_spawn = 1
 
 [onion]
@@ -139,6 +148,7 @@ regrows = no
 produce_at = roots
 visuals = farm:sprout, Onion Leaves, Onion Full Ripe
 wild = Onion Full Ripe, Onion Full Unripe
+grind = Onion Half Ripe
 wild_spawn = 0.8
 
 [garlic]
@@ -152,6 +162,7 @@ regrows = no
 produce_at = roots
 visuals = farm:sprout, Garlic Leaves, Garlic Full Ripe
 wild = Garlic Full Ripe, Garlic Full Unripe
+grind = Garlic Half Ripe
 wild_spawn = 0.8
 
 [brown_mushroom]
@@ -167,6 +178,7 @@ produce_at = clump
 produce_spread = 0.55
 visuals = farm:sprout, MushroomBrown Half Ripe, MushroomBrown Full Ripe
 wild = MushroomBrown Full Ripe
+grind = MushroomBrown Half Ripe
 
 [red_mushroom]
 name = Red Mushroom
@@ -181,6 +193,7 @@ produce_at = clump
 produce_spread = 0.55
 visuals = farm:sprout, MushroomRed Half Ripe, MushroomRed Full Ripe
 wild = MushroomRed Full Ripe
+grind = MushroomRed Half Ripe
 
 [glowing_mushroom]
 name = Glowing Mushroom
@@ -194,6 +207,7 @@ harvest = bush
 produce_at = clump
 visuals = farm:sprout, MushroomGlowing Half Ripe, MushroomGlowing Full Ripe
 wild = MushroomGlowing Full Ripe
+grind = MushroomGlowing Half Ripe
 
 # ---- New crops. They're the mod's own items, grow wild (wild_spawn = yes, or a weight), and a wild
 # one picked by hand gives its produce and seeds.
@@ -238,6 +252,7 @@ bush = Blueberry Tree
 bush_scale = 0.5 x 0.3
 visuals = Blueberry Tree Stage 2 * 1 x 0.7, Blueberry Tree * 0.5 x 0.3, Blueberry Tree * 0.5 x 0.3
 wild = Strawberry
+grind = Strawberry
 wild_spawn = 1
 stew_as = Berries
 
@@ -252,6 +267,7 @@ regrows = no
 produce_at = cluster
 visuals = farm:sprout, farm:cabbage_growing, farm:cabbage_ripe
 wild = Cabbage
+grind = Cabbage
 wild_spawn = 1
 stew_as = Eggplant
 
@@ -271,6 +287,7 @@ produce_spread = 0.8
 ripe = Large Cave Mushroom
 visuals = farm:sprout, MushroomCaveLarge Half Ripe, MushroomCaveLarge Half Ripe
 wild = MushroomCaveLarge Half Ripe
+grind = MushroomCaveLarge Half Ripe
 
 [poison_mushroom]
 name = Poison Cave Mushroom
@@ -286,3 +303,4 @@ produce_spread = 1.35
 produce_lift = 0.13
 visuals = farm:sprout, MushroomCaveSmall Half Ripe, MushroomCaveSmall Full Ripe
 wild = MushroomCaveSmall Full Ripe
+grind = MushroomCaveSmall Half Ripe
