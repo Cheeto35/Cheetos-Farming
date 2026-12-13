@@ -16,6 +16,8 @@
 #                  stats that work: speed, damage, damageprotection, xpboost, luminosity
 #                  and/or heal = share of max health healed at once (0.5 = half)
 #                  (maxHandStamina is already at its cap, so a buff to it does nothing)
+#                  or fish = a Town Fishing fish item; boost = x: the dish gives that fish's own eating effects
+#                  (its food and bonus), x times as strong and as long, instead of the usual dish filling
 
 [group meat]
 items = Babu Leg Full Ripe, Babu Leg Half Ripe, Dais Meat Full Ripe, Dais Meat Half Ripe
@@ -321,3 +323,114 @@ buff = Lantern; stat = luminosity; add = 0.6
 
 [dish Sweet Sandwich]
 buff = Sugar Rush; stat = speed; multiply = 1.2
+
+# Fish (with the Town Fishing mod on the server and players' games: github.com/calebv2/TownFishing). Its fish
+# slices go in sandwiches (cooked slices) and pies (two slices of one fish, raw or cooked). A fish dish gives what
+# that whole cooked fish gives when eaten in Town Fishing (its food and its bonus: Copperfin's strength, Swiftfin's
+# speed, Moon Trout's slow nourishment), made stronger by boost (how strong and how long, 1.25 = a quarter more).
+# Without Town Fishing these recipes simply never come up.
+
+[group river perch slice]
+items = ATT_Fish_RiverPerch_Sashimi, ATT_Fish_RiverPerch_CookedSlice
+
+[recipe raw river perch pie]
+station = bowl; needs = Flour, river perch slice x2; water = yes; makes = Raw River Perch Pie
+
+[recipe river perch pie]
+station = oven; needs = Raw River Perch Pie; makes = River Perch Pie
+
+[stack open river perch sandwich]
+items = Bread Slice, ATT_Fish_RiverPerch_CookedSlice; makes = Open River Perch Sandwich
+
+[stack river perch sandwich]
+items = Open River Perch Sandwich, Bread Slice; makes = River Perch Sandwich
+
+[dish River Perch Sandwich]
+buff = River Perch Feast; fish = ATT_Fish_RiverPerch_Cooked; boost = 1.25
+
+[dish River Perch Pie]
+buff = River Perch Feast; fish = ATT_Fish_RiverPerch_Cooked; boost = 1.5
+
+[group copperfin slice]
+items = ATT_Fish_Copperfin_Sashimi, ATT_Fish_Copperfin_CookedSlice
+
+[recipe raw copperfin pie]
+station = bowl; needs = Flour, copperfin slice x2; water = yes; makes = Raw Copperfin Pie
+
+[recipe copperfin pie]
+station = oven; needs = Raw Copperfin Pie; makes = Copperfin Pie
+
+[stack open copperfin sandwich]
+items = Bread Slice, ATT_Fish_Copperfin_CookedSlice; makes = Open Copperfin Sandwich
+
+[stack copperfin sandwich]
+items = Open Copperfin Sandwich, Bread Slice; makes = Copperfin Sandwich
+
+[dish Copperfin Sandwich]
+buff = Copperfin Feast; fish = ATT_Fish_Copperfin_Cooked; boost = 1.25
+
+[dish Copperfin Pie]
+buff = Copperfin Feast; fish = ATT_Fish_Copperfin_Cooked; boost = 1.5
+
+[group moon trout slice]
+items = ATT_Fish_MoonTrout_Sashimi, ATT_Fish_MoonTrout_CookedSlice
+
+[recipe raw moon trout pie]
+station = bowl; needs = Flour, moon trout slice x2; water = yes; makes = Raw Moon Trout Pie
+
+[recipe moon trout pie]
+station = oven; needs = Raw Moon Trout Pie; makes = Moon Trout Pie
+
+[stack open moon trout sandwich]
+items = Bread Slice, ATT_Fish_MoonTrout_CookedSlice; makes = Open Moon Trout Sandwich
+
+[stack moon trout sandwich]
+items = Open Moon Trout Sandwich, Bread Slice; makes = Moon Trout Sandwich
+
+[dish Moon Trout Sandwich]
+buff = Moon Trout Feast; fish = ATT_Fish_MoonTrout_Cooked; boost = 1.25
+
+[dish Moon Trout Pie]
+buff = Moon Trout Feast; fish = ATT_Fish_MoonTrout_Cooked; boost = 1.5
+
+[group swiftfin slice]
+items = ATT_Fish_Swiftfin_Sashimi, ATT_Fish_Swiftfin_CookedSlice
+
+[recipe raw swiftfin pie]
+station = bowl; needs = Flour, swiftfin slice x2; water = yes; makes = Raw Swiftfin Pie
+
+[recipe swiftfin pie]
+station = oven; needs = Raw Swiftfin Pie; makes = Swiftfin Pie
+
+[stack open swiftfin sandwich]
+items = Bread Slice, ATT_Fish_Swiftfin_CookedSlice; makes = Open Swiftfin Sandwich
+
+[stack swiftfin sandwich]
+items = Open Swiftfin Sandwich, Bread Slice; makes = Swiftfin Sandwich
+
+[dish Swiftfin Sandwich]
+buff = Swiftfin Feast; fish = ATT_Fish_Swiftfin_Cooked; boost = 1.25
+
+[dish Swiftfin Pie]
+buff = Swiftfin Feast; fish = ATT_Fish_Swiftfin_Cooked; boost = 1.5
+
+[group cavefin slice]
+items = ATT_Fish_Cavefin_Sashimi, ATT_Fish_Cavefin_CookedSlice
+
+[recipe raw cavefin pie]
+station = bowl; needs = Flour, cavefin slice x2; water = yes; makes = Raw Cavefin Pie
+
+[recipe cavefin pie]
+station = oven; needs = Raw Cavefin Pie; makes = Cavefin Pie
+
+[stack open cavefin sandwich]
+items = Bread Slice, ATT_Fish_Cavefin_CookedSlice; makes = Open Cavefin Sandwich
+
+[stack cavefin sandwich]
+items = Open Cavefin Sandwich, Bread Slice; makes = Cavefin Sandwich
+
+[dish Cavefin Sandwich]
+buff = Cavefin Feast; fish = ATT_Fish_Cavefin_Cooked; boost = 1.25
+
+[dish Cavefin Pie]
+buff = Cavefin Feast; fish = ATT_Fish_Cavefin_Cooked; boost = 1.5

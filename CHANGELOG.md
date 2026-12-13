@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+- Works with [Town Fishing](https://github.com/calebv2/TownFishing), Vman's fishing mod. Its fish slices make a sandwich and a pie for
+  each of its five fish. A fish dish gives the whole cooked fish's own effects, made stronger: 1.25 times in a
+  sandwich and 1.5 times in a pie, for both strength and length. Town Fishing isn't needed: without it there are no
+  fish slices to make them from.
+- A server's own `kitchen.txt` that has no fish dishes gets the built-in ones added.
+- The kitchen's slots also take items another mod adds after this one loads (Town Fishing's fish slices arrive
+  that way).
+
 ## 1.1.0
 
 - The grinding wheel turns the smallest whole form of a plant (a half, a pumpkin piece, a berry, a cabbage, an apple

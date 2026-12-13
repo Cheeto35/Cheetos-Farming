@@ -38,7 +38,7 @@ namespace CheetosFarming
                     var cm = k as ConsumptionManager;
                     StatManager sm = cm != null ? Traverse.Create(cm).Field("statManager").GetValue() as StatManager : null;
                     if (sm == null) continue;
-                    Dishes.Eat(sm, Compat.PrefabName(e.Entity));
+                    Dishes.Eat(sm, Compat.PrefabName(e.Entity), cm);
                     break;
                 }
             }
@@ -101,7 +101,7 @@ namespace CheetosFarming
         static string Key(StatManager sm) { return sm.GetInstanceID().ToString(); }
         static double Now { get { return Time.realtimeSinceStartup; } }
 
-        public static string Eat(StatManager sm, string dishName)
+        public static string Eat(StatManager sm, string dishName, ConsumptionManager eater = null)
         {
             DishDef d = Main.Kitchen != null ? Main.Kitchen.Dish(dishName) : null;
             if (sm == null || d == null) return "not a dish: " + dishName;
@@ -143,7 +143,15 @@ namespace CheetosFarming
                 else said.Add("the player has no '" + d.Stat2 + "' stat");
             }
             if (d.Heal > 0) said.Add(Heal(sm, d.Heal));
-            said.Add(Fill(sm, 1f));
+            // A fish dish (Town Fishing) gives that fish's own effects, stronger, in place of the usual filling; with no
+            // such fish on the server it fills like any dish.
+            string fish = d.Fish != null ? FishFood.Give(eater, d.Fish, d.Boost) : null;
+            if (fish != null) said.Add(fish);
+            else
+            {
+                if (d.Fish != null) said.Add("no " + d.Fish + " on this server (is Town Fishing installed?), so it fills like any dish");
+                said.Add(Fill(sm, 1f));
+            }
             string result = d.Item + ": " + string.Join("; ", said.ToArray());
             Stat full;
             if (sm.GetStat("fullness", out full)) LastFullness[who] = full.Value;

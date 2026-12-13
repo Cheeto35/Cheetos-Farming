@@ -131,6 +131,11 @@ namespace CheetosFarming
         public const uint BigCaveMushroomRipe = 53724;
         public const string BigCaveMushroomRipeName = "Farm Large Cave Mushroom", BigCaveMushroomRipeBase = "Large Cave Mushroom";
 
+        // Fish sandwiches and pies (FishDishes, with the Town Fishing mod): prefabs 53740-53759, items +100. Four per
+        // fish in FishDishes.Kinds order: open sandwich, sandwich, raw pie, pie.
+        public const uint FirstFishDish = 53740, LastFishDish = 53759;
+        public static uint FishDish(int kind, int which) { return FirstFishDish + (uint)(kind * 4 + which); }
+
         public static string SeedName(CropDef d) { return d.Name + " Seeds"; }
 
         // Crops harvested as one plant (MotherPlant): the plant holding its produce (items +100), and the same plant

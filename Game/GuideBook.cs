@@ -66,6 +66,12 @@ namespace CheetosFarming
         public static void Register()
         {
             for (int i = 0; i < Drawings.Length; i++) Ours[Drawings[i]] = MakeGlyph(Drawings[i], GlyphIds + (uint)i);
+            // Fish dishes are drawn as the sandwich and the lattice pie.
+            foreach (FishKind f in FishDishes.Kinds)
+            {
+                ItemGlyphs[f.OpenSandwich] = "sandwich"; ItemGlyphs[f.Sandwich] = "sandwich";
+                ItemGlyphs[f.RawPie] = "pie_raw"; ItemGlyphs[f.Pie] = "pie";
+            }
             foreach (var kv in ItemGlyphs)
             {
                 NetworkPrefab p = FarmPrefabs.Named(kv.Key);
@@ -204,7 +210,9 @@ namespace CheetosFarming
             var pages = new List<Page>();
             Add(pages, "the overview", Overview);
             foreach (string station in new[] { "grinder", "bowl", "oven" })
-                foreach (KitchenRecipe recipe in Book.Recipes.Where(x => x.Station == station))
+                // (Fish dishes have no pages: Town Fishing's slices have no drawings, and a page's id is its place in
+                // the book, so pages added in the middle would change the pages of books already in the world.)
+                foreach (KitchenRecipe recipe in Book.Recipes.Where(x => x.Station == station && !FishDishes.IsFishDish(x.Makes)))
                 {
                     KitchenRecipe r = recipe;
                     string st = station;
@@ -234,7 +242,7 @@ namespace CheetosFarming
                 });
             }
             // Sandwiches (a hand in the corner): each finished sandwich with every layer that goes in it.
-            foreach (KitchenStack stack in Book.Stacks.Where(x => Book.Dish(x.Makes) != null))
+            foreach (KitchenStack stack in Book.Stacks.Where(x => Book.Dish(x.Makes) != null && !FishDishes.IsFishDish(x.Makes)))
             {
                 KitchenStack t = stack;
                 Add(pages, t.Makes, delegate

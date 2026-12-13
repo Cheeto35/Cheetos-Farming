@@ -357,6 +357,7 @@ namespace CheetosFarming
                 tr.Field("includedTags").SetValue(new List<PickupTag>());
                 tr.Field("excludedTags").SetValue(new List<PickupTag>());
                 tr.Field("includedItems").SetValue(KitchenItems(output));
+                FoodDocks[s] = output;
             }
             if (fuel) tr.Field("maxContainedStacks").SetValue(KitchenRules.MaxBatch);
             else
@@ -387,6 +388,29 @@ namespace CheetosFarming
             DockSettings[name] = s;
             OvenDockStacking.Settings.Add(s);
             return s;
+        }
+
+        // Food slots (true for an output) and how many prefabs the game had when their item lists were made.
+        static readonly Dictionary<PickupDockSettings, bool> FoodDocks = new Dictionary<PickupDockSettings, bool>();
+        static int _prefabsSeen = -1;
+
+        // Other mods can add prefabs after this one (Town Fishing's fish come with SyncLib, and on a player's game
+        // only once they've joined), so a slot's item list misses them. When the game has more prefabs than the
+        // lists were made with, the missing items are added. Cheap when nothing changed: one count.
+        public static void AddLateItems()
+        {
+            if (FoodDocks.Count == 0 || !Compat.PrefabMapReady()) return;
+            ICollection<NetworkPrefab> all = PrefabManager.AllPrefabs as ICollection<NetworkPrefab>;
+            int n = all != null ? all.Count : 0;
+            if (n == _prefabsSeen) return;
+            _prefabsSeen = n;
+            foreach (KeyValuePair<PickupDockSettings, bool> kv in FoodDocks)
+            {
+                if (kv.Key == null) continue;
+                List<Item> have = kv.Key.IncludedItems;
+                foreach (Item it in KitchenItems(kv.Value))
+                    if (!have.Contains(it)) have.Add(it);
+            }
         }
 
         // Items a kitchen slot takes (anything a recipe uses) or an output holds (anything a recipe makes).
@@ -444,6 +468,8 @@ namespace CheetosFarming
     static class OvenDockStacking
     {
         public static readonly HashSet<PickupDockSettings> Settings = new HashSet<PickupDockSettings>();
+
+        static void Prefix() { FarmPrefabs.AddLateItems(); }
 
         static void Postfix(PickupDock __instance, Item item, ref PickupDock.AllowedResult __result)
         {

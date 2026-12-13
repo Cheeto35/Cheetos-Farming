@@ -45,6 +45,8 @@ namespace CheetosFarming
         public string Stat2;     // a second stat it changes (the club sandwich: two pies' buffs), or null
         public bool Multiply2;
         public float Value2;
+        public string Fish;      // a Town Fishing fish item whose own eating effects the dish gives (FishDishes), or null
+        public float Boost = 1f; // ... made this much stronger (strength and how long they last)
     }
 
     // The kitchen's recipes and dishes, from kitchen.txt:
@@ -339,7 +341,14 @@ namespace CheetosFarming
                             else if (f.TryGetValue("add", out a)) { d.Multiply = false; d.Value = Flt(a, "add"); }
                             else throw new FormatException("needs multiply = or add =");
                         }
-                        else if (d.Heal <= 0) throw new FormatException("needs stat = or heal =");
+                        string fish, boost;
+                        if (f.TryGetValue("fish", out fish) && fish.Length > 0)
+                        {
+                            d.Fish = fish;
+                            if (f.TryGetValue("boost", out boost)) { d.Boost = Flt(boost, "boost"); if (d.Boost <= 0 || d.Boost > 10) throw new FormatException("boost must be above 0 and at most 10"); }
+                        }
+                        else if (f.ContainsKey("boost")) throw new FormatException("boost goes with fish =");
+                        if (d.Stat == null && d.Heal <= 0 && d.Fish == null) throw new FormatException("needs stat =, heal = or fish =");
                         if (f.TryGetValue("stat2", out st) && st.Length > 0)
                         {
                             d.Stat2 = st;

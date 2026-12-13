@@ -12,7 +12,7 @@ namespace CheetosFarming
 {
     public class Main : MelonMod
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
         public static MelonLogger.Instance Log;
         public static bool IsServer;
         public static Settings Settings = new Settings();
@@ -128,10 +128,14 @@ namespace CheetosFarming
             try
             {
                 w.Clear();
-                KitchenBook over = KitchenBook.Parse(File.ReadAllText(KitchenPath), w);
+                string text = File.ReadAllText(KitchenPath);
+                KitchenBook over = KitchenBook.Parse(text, w);
+                // A kitchen.txt from before the fish dishes gets the built-in ones (it has no fish dish at all).
+                bool fish = !over.Dishes.Any(d => d.Fish != null || FishDishes.IsFishDish(d.Item));
+                if (fish) { w.Clear(); over = KitchenBook.Parse(text + "\n" + FishDishes.KitchenText(1.25f, 1.5f), w); }
                 foreach (string x in w) Log.Warning(KitchenPath + ": " + x);
                 Kitchen = over;
-                return over.Recipes.Count() + " kitchen recipes from " + KitchenPath;
+                return over.Recipes.Count() + " kitchen recipes from " + KitchenPath + (fish ? " (with the built-in fish dishes added)" : "");
             }
             catch (Exception e) { return "couldn't read " + KitchenPath + ", using the built-in recipes: " + e.Message; }
         }

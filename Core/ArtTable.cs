@@ -117,6 +117,22 @@ namespace CheetosFarming
             { "Meat Sandwich", "Potato Full Cooked" }, { "Garden Sandwich", "Potato Full Cooked" }, { "Club Sandwich", "Potato Full Cooked" },
         };
 
+        // Fish sandwiches and pies (FishDishes): the poultry sandwich with each fish's filling on its own sheet
+        // (sandwich_fish.png), and the lattice pie filled with that fish (tools/fish_art.py in the tests makes them).
+        static ArtTable()
+        {
+            foreach (FishKind f in FishDishes.Kinds)
+            {
+                string id = f.Id.ToLowerInvariant();
+                Items[f.OpenSandwich] = new ItemArt("sandwich_open_fish_" + id + ".obj", "sandwich_fish.png");
+                Items[f.Sandwich] = new ItemArt("sandwich_fish_" + id + ".obj", "sandwich_fish.png");
+                Items[f.RawPie] = new ItemArt("pie_lattice.obj", "pie_lattice_fish_" + id + "_raw.png");
+                Items[f.Pie] = new ItemArt("pie_lattice.obj", "pie_lattice_fish_" + id + "_cooked.png");
+                Bites[f.Sandwich] = "Potato Full Cooked";
+                Bites[f.Pie] = "Potato Full Cooked";
+            }
+        }
+
         public static string BiteFrom(string item) { string v; return item != null && Bites.TryGetValue(item.Trim(), out v) ? v : null; }
 
         // The model a new item is shown with (null for anything else).

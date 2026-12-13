@@ -25,6 +25,8 @@ babysit your farm.
 - **Breads, pies, buns and sandwiches**, each with its own effect, and all of them keep you fed for longer.
 - **Slices**: cut food down with any blade and stack the slices into sandwiches by hand.
 - **The new crops work in the game's stews.**
+- **Compatible with [Town Fishing](https://github.com/calebv2/TownFishing)**, Vman's fishing mod: its fish slices go into
+  fish sandwiches and fish pies (see [Fish](#fish-with-town-fishing)). Town Fishing isn't needed to use Cheetos Farming.
 - Hand-painted models in the game's style for everything new.
 
 ## Install
@@ -282,6 +284,27 @@ Each sandwich gives the same effect as the pie with the same filling.
 | Cooked drumstick slice | Poultry Sandwich | Fierce: 15% more damage |
 | Mushroom slice (brown or red) | Mushroom Sandwich | Lantern: you give off a little light |
 | Chocolate piece | Sweet Sandwich | Sugar Rush: 20% faster |
+
+### Fish (with Town Fishing)
+
+Cheetos Farming is compatible with [Town Fishing](https://github.com/calebv2/TownFishing), Vman's fishing mod. All credit
+for the fish, their slices and their effects goes to Vman. If the server also runs it, its fish slices go into sandwiches and
+pies. There's one sandwich and one pie for each fish: River Perch, Copperfin, Moon Trout, Swiftfin and Cavefin.
+
+| Make | From | Where |
+| --- | --- | --- |
+| Open *Fish* Sandwich, then *Fish* Sandwich | a bread slice + a cooked slice of the fish, then a second bread slice | by hand, like the other sandwiches |
+| Raw *Fish* Pie | Flour + 2 slices of the same fish (raw or cooked) | the mixing bowl, with water |
+| *Fish* Pie | Raw *Fish* Pie | the oven |
+
+A fish dish gives what the whole cooked fish gives in Town Fishing, made stronger. That's its food and its bonus:
+Copperfin's extra damage, Swiftfin's speed and Moon Trout's slow nourishment. River Perch and Cavefin give food.
+A sandwich is a quarter stronger than the whole cooked fish, and its bonus lasts a quarter longer. A pie is half again
+as strong and lasts half again as long. Fish dishes also keep you well fed like every dish. The fish's own food takes
+the place of the usual dish filling.
+
+Fish dishes aren't in the kitchen's guide book. Without Town Fishing there are no fish slices, so they can't be made.
+A fish dish eaten on a server without it fills you up like any other dish.
 
 ## For server owners
 

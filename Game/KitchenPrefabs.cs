@@ -34,7 +34,7 @@ namespace CheetosFarming
 
         // Every new item. Their ids never change (saved worlds hold them). Names match crops.txt and kitchen.txt.
         // Ids skip 52804 (a vanilla prefab) and item 52926 (the vanilla Bow String).
-        public static readonly NewItem[] Items =
+        static readonly NewItem[] FirstItems =
         {
             // Wheat is held like the corn cob (a rod); its item details stay the grass clump's.
             new NewItem("Wheat", 52802, "Eggplant Full Ripe", new Vector3(0.8f, 1.4f, 0.8f), new Color(0.93f, 0.78f, 0.35f), false) { ItemFrom = "Grass Clump" },
@@ -110,6 +110,24 @@ namespace CheetosFarming
             new NewItem("Mushroom Sandwich", Ids.MushroomSandwich, "Potato Full Cooked", SandwichShape, new Color(0.78f, 0.69f, 0.54f), true),
             new NewItem("Sweet Sandwich", Ids.SweetSandwich, "Potato Full Cooked", SandwichShape, new Color(0.62f, 0.46f, 0.34f), true),
         };
+
+        public static readonly NewItem[] Items = FirstItems.Concat(FishItems()).ToArray();
+
+        // Fish sandwiches and pies (FishDishes): made like the poultry sandwich and the lattice pies, painted with each
+        // fish's colours (ArtTable). They're always there, with or without the Town Fishing mod, so saved ones load.
+        static IEnumerable<NewItem> FishItems()
+        {
+            for (int k = 0; k < FishDishes.Kinds.Length; k++)
+            {
+                FishKind f = FishDishes.Kinds[k];
+                // Painted (when there's no model) the cooked fish's tan, with a touch of its skin colour.
+                Color c = Color.Lerp(new Color(0.9f, 0.68f, 0.45f), new Color(f.Skin[0], f.Skin[1], f.Skin[2]), 0.25f);
+                yield return new NewItem(f.OpenSandwich, Ids.FishDish(k, 0), "Potato Full Cooked", SandwichShape, c, false);
+                yield return new NewItem(f.Sandwich, Ids.FishDish(k, 1), "Potato Full Cooked", SandwichShape, c, true);
+                yield return new NewItem(f.RawPie, Ids.FishDish(k, 2), "Apple Full Cooked", PieShape, Color.Lerp(c, Color.white, 0.4f), false);
+                yield return new NewItem(f.Pie, Ids.FishDish(k, 3), "Apple Full Cooked", PieShape, c * 0.85f, true);
+            }
+        }
 
         static readonly Dictionary<string, NetworkPrefab> ByName = new Dictionary<string, NetworkPrefab>(StringComparer.OrdinalIgnoreCase);
 
