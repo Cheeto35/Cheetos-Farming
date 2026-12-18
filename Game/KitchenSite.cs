@@ -140,7 +140,7 @@ namespace CheetosFarming
         {
             GuideBook.UnlockPages();
             KitchenFurniture f = KitchenHouseLayout.Furniture.FirstOrDefault(x => x.Hash == Ids.KitchenLectern);
-            NetworkEntity lec = f != null ? FindFurniture(f, FurnitureAt(house, f)) : null;
+            NetworkEntity lec = f != null ? FindFurniture(house, f, FurnitureAt(house, f)) : null;
             Alta.Pages.BookRestrictor br = lec != null ? lec.GetComponent<Alta.Pages.BookRestrictor>() : null;
             Alta.Pages.Book book = lec != null ? lec.GetComponentInChildren<Alta.Pages.Book>() : null;
             // A lectern whose book didn't load with it (or is another book, like one saved before the guide book's ids
@@ -217,15 +217,15 @@ namespace CheetosFarming
         }
 
         // The piece of furniture standing at its spot (within 0.5 m), if there is one.
-        static NetworkEntity FindFurniture(KitchenFurniture f, Vector3 at) { return AllFurniture(f, at).FirstOrDefault(); }
+        static NetworkEntity FindFurniture(Transform house, KitchenFurniture f, Vector3 at) { return AllFurniture(house, f, at).FirstOrDefault(); }
 
         // Every piece of this furniture standing at its spot. Looked up among the entities near the house (the game's
         // tables and shelves are solid only through their meshes, which the server doesn't have, so a search by solid
         // shape never found them and each check set out another).
-        static List<NetworkEntity> AllFurniture(KitchenFurniture f, Vector3 at)
+        static List<NetworkEntity> AllFurniture(Transform house, KitchenFurniture f, Vector3 at)
         {
             var list = new List<NetworkEntity>();
-            foreach (NetworkEntity e in Nearby(at))
+            foreach (NetworkEntity e in Nearby(house.position))
             {
                 if (e == null || e.IsBeingDestroyed || Later.Any(x => x.Key == e) || Compat.PrefabName(e) != f.Name) continue;
                 Vector3 d = e.transform.position - at; d.y = 0f;
@@ -234,7 +234,9 @@ namespace CheetosFarming
             return list;
         }
 
-        // The entities within 16 m of the house, from the game's own list of every entity (read once per check).
+        // The entities within 16 m of the house, from the game's own list of every entity (read once per check). Always
+        // read around the house itself: read around each piece of furniture, the spots are more than 8 m apart, so one
+        // check went through the whole list about six times.
         static List<NetworkEntity> _nearby;
         static Vector3 _nearbyAt;
         static float _nearbyTime = -100f;
@@ -266,7 +268,7 @@ namespace CheetosFarming
             foreach (KitchenFurniture f in KitchenHouseLayout.Furniture)
             {
                 Vector3 at = FurnitureAt(house, f);
-                if (FindFurniture(f, at) != null) continue;
+                if (FindFurniture(house, f, at) != null) continue;
                 NetworkPrefab p = f.Hash != 0 ? FarmPrefabs.Get(f.Hash) : Compat.FindPrefab(f.Name);
                 if (p == null)
                 {
@@ -283,7 +285,7 @@ namespace CheetosFarming
         static void RemoveFurniture(Transform house)
         {
             foreach (KitchenFurniture f in KitchenHouseLayout.Furniture)
-                foreach (NetworkEntity e in AllFurniture(f, FurnitureAt(house, f))) TakeAway(e);
+                foreach (NetworkEntity e in AllFurniture(house, f, FurnitureAt(house, f))) TakeAway(e);
         }
 
         // When the house's layout changes (the cottage became the hall): parts standing where no spot is any more, and
@@ -301,9 +303,23 @@ namespace CheetosFarming
             }
             // Copies of the guide book no lectern looks after (a replaced lectern leaves its book behind). A book a
             // lectern owns stays, wherever a reader takes it.
-            var owned = new HashSet<Alta.Pages.Book>(UnityEngine.Object.FindObjectsOfType<Alta.Pages.BookRestrictor>()
-                .Select(r => Traverse.Create(r).Field("bookOnServer").GetValue<Alta.Pages.Book>()).Where(x => x != null));
-            foreach (Alta.Pages.Book b in UnityEngine.Object.FindObjectsOfType<Alta.Pages.Book>())
+            // Looked for among the entities near the house; only a book no lectern near the house owns needs the search
+            // through every lectern in the world.
+            var near = new HashSet<Alta.Pages.Book>();
+            var owned = new HashSet<Alta.Pages.Book>();
+            foreach (NetworkEntity e in Nearby(house.position))
+            {
+                if (e == null || e.IsBeingDestroyed) continue;
+                Alta.Pages.Book nb = e.GetComponent<Alta.Pages.Book>();
+                if (nb != null) near.Add(nb);
+                Alta.Pages.BookRestrictor nr = e.GetComponent<Alta.Pages.BookRestrictor>();
+                Alta.Pages.Book ob = nr != null ? Traverse.Create(nr).Field("bookOnServer").GetValue<Alta.Pages.Book>() : null;
+                if (ob != null) owned.Add(ob);
+            }
+            if (near.Any(b => b != null && b.Collection == GuideBook.Collection && !owned.Contains(b)))
+                owned.UnionWith(UnityEngine.Object.FindObjectsOfType<Alta.Pages.BookRestrictor>()
+                    .Select(r => Traverse.Create(r).Field("bookOnServer").GetValue<Alta.Pages.Book>()).Where(x => x != null));
+            foreach (Alta.Pages.Book b in near)
             {
                 if (b == null || b.Collection != GuideBook.Collection || owned.Contains(b) || (b.transform.position - house.position).sqrMagnitude > 14f * 14f) continue;
                 Pickup bp = b.GetComponent<Pickup>();
@@ -314,14 +330,14 @@ namespace CheetosFarming
                 Later.Add(new KeyValuePair<NetworkEntity, float>(e, Time.realtimeSinceStartup + 2f));
             }
             foreach (KitchenFurniture f in KitchenHouseLayout.Retired)
-                foreach (NetworkEntity e in AllFurniture(f, FurnitureAt(house, f)))
+                foreach (NetworkEntity e in AllFurniture(house, f, FurnitureAt(house, f)))
                 {
                     Main.Log.Msg("kitchen: taking away the " + f.Name + " from the old layout");
                     TakeAway(e);
                 }
             // Extra copies of a piece of furniture on its spot (an earlier check that couldn't see them set out more).
             foreach (KitchenFurniture f in KitchenHouseLayout.Furniture)
-                foreach (NetworkEntity e in AllFurniture(f, FurnitureAt(house, f)).Skip(1))
+                foreach (NetworkEntity e in AllFurniture(house, f, FurnitureAt(house, f)).Skip(1))
                 {
                     Main.Log.Msg("kitchen: taking away a second " + f.Name);
                     TakeAway(e);
